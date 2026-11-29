@@ -11,7 +11,7 @@ A faster drop-in for make.fun's own `makefun-diff` 1.0.0, for the [diff-speed-01
 `main.ts` (Node 22, built-ins only, no dependencies, no network, deterministic) reads `/input/cases.json` and writes `/output/answers.json`, one answer per case in order. `solve.js` is a dependency-free ES module whose `run(input)` answers one case:
 
 1. **Intern** each text's lines once per call: every distinct line string becomes a small integer, so all comparisons inside the search are integer comparisons instead of string comparisons.
-2. **Search** with Myers's greedy algorithm on flat `Int32Array` rows — one integer per diagonal per edit depth, no allocation inside the loop — following the reference's rule exactly: common prefix, then common suffix, then the greedy search keeping the furthest point on each diagonal, the deletion winning ties, no edge diagonal pruned, every run of equal lines followed as far as it goes.
+2. **Search** with Myers's greedy algorithm on compact `Int32Array` rows — row *d* holds *d*+1 integers indexed by *(k+d)/2* (one per diagonal), every entry written exactly once and no `fill` — following the reference's rule exactly: common prefix, then common suffix, then the greedy search keeping the furthest point on each diagonal, the deletion winning ties, no edge diagonal pruned, every run of equal lines followed as far as it goes. The search works on `subarray` views of the interned codes, so the inner loop adds no base offset.
 3. **Recover** the edit script by walking the stored rows backwards, reading each step's predecessor straight out of the row below, then build the patch (header, hunks, 3 lines of context) the same way the reference does.
 
 ## Practice-set result
